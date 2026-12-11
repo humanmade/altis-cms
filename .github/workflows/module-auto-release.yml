@@ -11,8 +11,8 @@ jobs:
   release:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - uses: actions/github-script@v5
+      - uses: actions/checkout@v7
+      - uses: actions/github-script@v9
         with:
           script: |
             const tag = '${{ github.ref }}'.replace( 'refs/tags/', '' );
