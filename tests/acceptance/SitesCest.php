@@ -47,6 +47,7 @@ class SiteCest {
 		$I->amOnAdminPage( 'network/site-info.php?id=' . $subdir_site_id );
 		$I->checkOption( 'blog[archived]' );
 		$I->click( 'Save Changes' );
+		$I->waitForText( 'Site info updated.' );
 		// Check if it worked!
 		$this->logOut( $I );
 		$I->amOnPage( '/testsubdir/' );
@@ -58,6 +59,7 @@ class SiteCest {
 		$I->uncheckOption( 'blog[archived]' );
 		$I->checkOption( 'blog[spam]' );
 		$I->click( 'Save Changes' );
+		$I->waitForText( 'Site info updated.' );
 		// Check if it worked!
 		$this->logOut( $I );
 		$I->amOnPage( '/testsubdir/' );
@@ -81,6 +83,8 @@ class SiteCest {
 	 */
 	protected function logOut( AcceptanceTester $I ) {
 		$I->amOnPage( '/wp-login.php?action=logout' );
-		$I->click( '//a[contains(@href,"action=logout")]' );
+		// Target the confirmation link, not the admin bar's hidden Log Out link.
+		$I->waitForElementVisible( '#error-page a[href*="action=logout"]' );
+		$I->click( '#error-page a[href*="action=logout"]' );
 	}
 }
