@@ -40,10 +40,24 @@ class SignupsCest {
 		$I->click( 'Set New Password' );
 		$pass = $I->grabValueFrom( '#pass1' );
 		$I->click( 'Update User' );
+		$I->waitForText( 'User updated.' );
 
 		// Login with that user.
 		$I->amOnPage( '/wp-login.php?action=logout' );
-		$I->click( '//a[contains(@href,"action=logout")]' );
-		$I->loginAs( 'signo', $pass );
+		// Target the confirmation link, not the admin bar's hidden Log Out link.
+		$I->waitForElementVisible( '#error-page a[href*="action=logout"]' );
+		$I->click( '#error-page a[href*="action=logout"]' );
+
+		// Log in manually rather than with loginAs(), which checks for the login cookie straight
+		// after submitting and retries if it isn't set yet. A slow response makes that retry
+		// collide with the original login and time out (lucatume/wp-browser#826).
+		$I->amOnPage( '/wp-login.php' );
+		$I->waitForElement( '#user_login' );
+		// WordPress focuses the username field after a short delay; typing before that can land in the wrong field.
+		$I->waitForJS( "return document.activeElement && document.activeElement.id === 'user_login';", 10 );
+		$I->fillField( '#user_login', 'signo' );
+		$I->fillField( '#user_pass', $pass );
+		$I->click( '#wp-submit' );
+		$I->waitForElement( '#wpadminbar', 20 );
 	}
 }
