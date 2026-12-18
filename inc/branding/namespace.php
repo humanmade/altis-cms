@@ -344,14 +344,18 @@ function override_generator( string $gen, string $type ) : string {
  * @param WP_Admin_Bar $wp_admin_bar Admin bar object.
  */
 function remove_howdy_greeting( WP_Admin_Bar $wp_admin_bar ) {
-	$acct_bar = $wp_admin_bar->get_node( 'my-account' );
+	// WP 7.2 moved the greeting from the my-account node into the user-info node.
+	foreach ( [ 'my-account', 'user-info' ] as $node_id ) {
+		$node = $wp_admin_bar->get_node( $node_id );
+		if ( ! $node || strpos( $node->title, 'Howdy,' ) === false ) {
+			continue;
+		}
 
-	$new_text = str_replace( 'Howdy,', 'Welcome,', $acct_bar->title );
-
-	$wp_admin_bar->add_node( [
-		'id' => 'my-account',
-		'title' => $new_text,
-	] );
+		$wp_admin_bar->add_node( [
+			'id' => $node_id,
+			'title' => str_replace( 'Howdy,', 'Welcome,', $node->title ),
+		] );
+	}
 }
 
 /**
